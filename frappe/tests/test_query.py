@@ -17,7 +17,7 @@ from frappe.tests.test_db_query import (
 )
 from frappe.tests.test_helpers import setup_for_tests
 from frappe.tests.test_query_builder import db_type_is, run_only_if
-from frappe.utils import get_user_by_email
+from frappe.utils import add_days, get_user_by_email, today
 from frappe.utils.nestedset import get_ancestors_of, get_descendants_of
 
 EXTRA_TEST_RECORD_DEPENDENCIES = ["User"]
@@ -2881,6 +2881,28 @@ class TestQuery(IntegrationTestCase):
 		# Should have times like 00:00:00 and 23:59:59
 		self.assertIn("00:00:00", sql)
 		self.assertIn("23:59:59", sql)
+
+	def test_before_and_after_today_timespan(self):
+		todos = {
+			label: frappe.get_doc(
+				doctype="ToDo", description=f"Timespan {label}", date=add_days(today(), offset)
+			)
+			.insert()
+			.name
+			for label, offset in (("past", -3), ("today", 0), ("future", 3))
+		}
+
+		def matching(timespan):
+			return set(
+				frappe.get_all(
+					"ToDo",
+					filters={"name": ["in", list(todos.values())], "date": ["timespan", timespan]},
+					pluck="name",
+				)
+			)
+
+		self.assertEqual(matching("before today"), {todos["past"]})
+		self.assertEqual(matching("after today"), {todos["future"]})
 
 	def test_share_only_access(self):
 		"""Test that shared docs grant access when user has no role permissions."""

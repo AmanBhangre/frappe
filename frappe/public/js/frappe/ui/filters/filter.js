@@ -833,9 +833,11 @@ frappe.ui.filter_utils = {
 			df.fieldtype = "Select";
 			df.options = this.get_timespan_options([
 				"Last",
+				"Before Today",
 				"Yesterday",
 				"Today",
 				"Tomorrow",
+				"After Today",
 				"This",
 				"Next",
 			]);

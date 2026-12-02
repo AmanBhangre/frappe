@@ -239,6 +239,11 @@ class TestFilters(IntegrationTestCase):
 		}
 		self.assertTrue(evaluate_filters(doc, [("last_password_reset_date", "Timespan", "today")]))
 		self.assertFalse(evaluate_filters(doc, [("last_password_reset_date", "Timespan", "last year")]))
+		self.assertFalse(evaluate_filters(doc, [("last_password_reset_date", "Timespan", "before today")]))
+		self.assertFalse(evaluate_filters(doc, [("last_password_reset_date", "Timespan", "after today")]))
+
+		doc["last_password_reset_date"] = add_to_date(getdate(), days=-400)
+		self.assertTrue(evaluate_filters(doc, [("last_password_reset_date", "Timespan", "before today")]))
 
 		doc = {
 			"doctype": "User",
@@ -1430,9 +1435,11 @@ class TestDateUtils(IntegrationTestCase):
 			"last quarter",
 			"last 6 months",
 			"last year",
+			"before today",
 			"yesterday",
 			"today",
 			"tomorrow",
+			"after today",
 			"this week",
 			"this month",
 			"this quarter",

@@ -40,9 +40,11 @@ TimespanOptions = Literal[
 	"last quarter",
 	"last 6 months",
 	"last year",
+	"before today",
 	"yesterday",
 	"today",
 	"tomorrow",
+	"after today",
 	"this week",
 	"this month",
 	"this quarter",
@@ -974,6 +976,10 @@ def get_timespan_date_range(
 			return (today, today)
 		case "tomorrow":
 			return (add_to_date(today, days=1),) * 2
+		case "before today":
+			return (datetime.date.min, add_to_date(today, days=-1))
+		case "after today":
+			return (add_to_date(today, days=1), datetime.date.max)
 		case "this week":
 			return (get_first_day_of_week(today), get_last_day_of_week(today))
 		case "this month":
